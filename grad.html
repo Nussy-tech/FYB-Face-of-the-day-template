@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Face of the Day Generator</title>
+  
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Fira+Code:wght@500;700&display=swap');
+    
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .font-mono-tech { font-family: 'Fira Code', monospace; }
+
+    .spotlight-card-bg {
+      background-color: #020617;
+      background-image: radial-gradient(circle at 50% 30%, #0e7490 0%, #0f172a 70%, #020617 100%);
+    }
+
+    .info-box {
+      min-height: 44px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen p-4 md:p-8">
+
+  <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+    
+    <!-- LEFT PANEL: Controls -->
+    <div class="lg:col-span-5 bg-slate-800 p-6 rounded-2xl shadow-xl border border-slate-700 space-y-4">
+      <div class="border-b border-slate-700 pb-3">
+        <h2 class="text-xl font-bold text-white flex items-center gap-2">
+          <i class="fa-solid fa-sliders text-indigo-400"></i> Face of the Day Controls
+        </h2>
+        <p class="text-xs text-slate-400">Fill in details and preview the flyer before saving.</p>
+      </div>
+
+      <div class="space-y-3 text-xs max-h-[75vh] overflow-y-auto pr-2">
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block font-semibold text-slate-300 mb-1">Department Name</label>
+            <input type="text" id="in-dept" value="Computer Science Education" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white focus:outline-none focus:border-indigo-500" oninput="updateCard()">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-300 mb-1">Class Set Name</label>
+            <input type="text" id="in-set" value="The Catalyst Set '27" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white focus:outline-none focus:border-indigo-500" oninput="updateCard()">
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-semibold text-slate-300 mb-1">Upload Student Photo</label>
+          <label for="in-photo-file" class="cursor-pointer flex items-center justify-center gap-2 bg-slate-900 border border-dashed border-slate-600 hover:border-indigo-500 rounded-lg p-3 text-slate-300 transition">
+            <i class="fa-solid fa-cloud-arrow-up text-indigo-400 text-base"></i>
+            <span id="upload-label-text" class="font-medium">Choose Photo File...</span>
+          </label>
+          <input type="file" id="in-photo-file" accept="image/*" class="hidden" onchange="handleImageUpload(event)">
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block font-semibold text-slate-300 mb-1">Full Name</label>
+            <input type="text" id="in-name" value="NUSAYBAH AJOKE WALIYULLAH" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white focus:outline-none focus:border-indigo-500" oninput="updateCard()">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-300 mb-1">Nickname / AKA</label>
+            <input type="text" id="in-alias" value="Alhaja" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white focus:outline-none focus:border-indigo-500" oninput="updateCard()">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block font-semibold text-slate-300 mb-1">Birthday</label>
+            <input type="text" id="in-dob" value="March 27th" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white focus:outline-none focus:border-indigo-500" oninput="updateCard()">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-300 mb-1">Role / Post</label>
+            <input type="text" id="in-role" value="Governor" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white focus:outline-none focus:border-indigo-500" oninput="updateCard()">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-300 mb-1">Status</label>
+            <input type="text" id="in-status" value="Focused" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white focus:outline-none focus:border-indigo-500" oninput="updateCard()">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block font-semibold text-slate-300 mb-1">Best Course</label>
+            <input type="text" id="in-bestcourse" value="All maths courses" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white focus:outline-none focus:border-indigo-500" oninput="updateCard()">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-300 mb-1">Best Lecturer</label>
+            <input type="text" id="in-bestlecturer" value="All maths Lecturers" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white focus:outline-none focus:border-indigo-500" oninput="updateCard()">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block font-semibold text-slate-300 mb-1">Best Level</label>
+            <input type="text" id="in-bestlevel" value="200 Level" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white focus:outline-none focus:border-indigo-500" oninput="updateCard()">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-300 mb-1">Most Stressful Level</label>
+            <input type="text" id="in-stresslevel" value="300 Level" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white focus:outline-none focus:border-indigo-500" oninput="updateCard()">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block font-semibold text-slate-300 mb-1">Best Friends</label>
+            <input type="text" id="in-bestfriends" value="Tolu, Timi, & Prince" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white focus:outline-none focus:border-indigo-500" oninput="updateCard()">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-300 mb-1">Dept Crush</label>
+            <input type="text" id="in-crush" value="Nil" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white focus:outline-none focus:border-indigo-500" oninput="updateCard()">
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-semibold text-slate-300 mb-1">Hobby</label>
+          <input type="text" id="in-hobby" value="TEACHING, COOKING, TECH" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white focus:outline-none focus:border-indigo-500" oninput="updateCard()">
+        </div>
+
+        <div>
+          <label class="block font-semibold text-slate-300 mb-1">Favorite Experience</label>
+          <input type="text" id="in-favexp" value="SIWES." class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white focus:outline-none focus:border-indigo-500" oninput="updateCard()">
+        </div>
+
+        <div>
+          <label class="block font-semibold text-slate-300 mb-1">Worst Experience</label>
+          <input type="text" id="in-worstexp" value="Submitting 200L lab reports at 2 AM." class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white focus:outline-none focus:border-indigo-500" oninput="updateCard()">
+        </div>
+
+        <div>
+          <label class="block font-semibold text-slate-300 mb-1">Future Ambition</label>
+          <input type="text" id="in-ambition" value="EdTech Innovator & Full-Stack Lead." class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white focus:outline-none focus:border-indigo-500" oninput="updateCard()">
+        </div>
+
+        <div>
+          <label class="block font-semibold text-slate-300 mb-1">Favorite Quote</label>
+          <input type="text" id="in-quote" value="&quot;Consistency beats talent.&quot;" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white focus:outline-none focus:border-indigo-500" oninput="updateCard()">
+        </div>
+
+        <div>
+          <label class="block font-semibold text-slate-300 mb-1">Special Shoutout</label>
+          <input type="text" id="in-shoutout" value="Shoutout to my mom!" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white focus:outline-none focus:border-indigo-500" oninput="updateCard()">
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block font-semibold text-slate-300 mb-1">Instagram</label>
+            <input type="text" id="in-ig" value="@waliyullah-Nusaybah" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white focus:outline-none focus:border-indigo-500" oninput="updateCard()">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-300 mb-1">X / Twitter</label>
+            <input type="text" id="in-tw" value="@Waliyullah-Nusaybah" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white focus:outline-none focus:border-indigo-500" oninput="updateCard()">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT PANEL: Live Interactive Preview Container -->
+    <div class="lg:col-span-7 flex flex-col items-center">
+      
+      <div class="w-full max-w-2xl flex justify-between items-center mb-4">
+        <span class="text-xs font-semibold uppercase tracking-wider text-indigo-400">Live Preview</span>
+        <button onclick="downloadCard(event)" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold py-2 px-4 rounded-xl shadow-lg transition flex items-center gap-2">
+          <i class="fa-solid fa-download"></i> Save Image
+        </button>
+      </div>
+
+      <!-- CAPTURE TARGET CONTAINER -->
+      <div id="capture-card" class="max-w-2xl w-full bg-slate-800 rounded-3xl shadow-2xl overflow-hidden border border-slate-700 grid grid-cols-1 md:grid-cols-12">
+        
+        <!-- CARD COLUMN 1: Visual Spotlight Side (Left) -->
+        <div class="md:col-span-5 spotlight-card-bg p-5 flex flex-col justify-between items-center relative overflow-hidden min-h-[500px]">
+
+          <svg class="absolute inset-0 w-full h-full opacity-30 pointer-events-none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="50%" cy="40%" r="140" fill="none" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="4 8" />
+            <circle cx="50%" cy="40%" r="170" fill="none" stroke="#fb923c" stroke-width="1" stroke-dasharray="12 6" />
+            <circle cx="50%" cy="40%" r="200" fill="none" stroke="#0284c7" stroke-width="2" opacity="0.4" />
+          </svg>
+
+          <div class="w-full flex justify-between items-center z-10">
+            <span class="text-[11px] font-black uppercase bg-cyan-950 text-cyan-300 border border-cyan-400/40 px-2.5 py-1 rounded-full">
+              Spotlight
+            </span> 
+            <span class="text-[14px] font-extrabold uppercase text-amber-400 font-mono-tech">
+              Class of '27
+            </span>
+          </div>
+
+          <!-- Avatar Display with Inline SVG Cap -->
+          <div class="relative z-10 my-auto flex justify-center items-center py-2">
+            <div class="relative">
+              
+              <!-- Inline SVG Cap guarantees capture -->
+              <div class="absolute -top-7 -right-3 z-30 transform rotate-12 drop-shadow-md">
+                <svg class="w-12 h-12 text-amber-400" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 3L1 9L12 15L21 10.09V17H23V9M5 13.18V17.18C5 19.39 8.13 21 12 21C15.87 21 19 19.39 19 17.18V13.18L12 17L5 13.18Z" />
+                </svg>
+              </div>
+
+              <div class="w-56 h-56 rounded-full border-4 border-cyan-400 shadow-xl overflow-hidden bg-slate-900 flex items-center justify-center">
+                <img 
+                  id="out-photo"
+                  src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80" 
+                  alt="Student Photo" 
+                  class="w-full h-full object-cover object-center"
+                  crossorigin="anonymous"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div class="z-10 flex flex-wrap justify-center gap-1.5 mb-2">
+            <span class="text-[9px] font-mono-tech font-bold text-cyan-300 bg-slate-900 border border-cyan-400/40 px-2 py-0.5 rounded-md">
+              Tech Scholar
+            </span>
+            <span class="text-[9px] font-mono-tech font-bold text-amber-300 bg-slate-900 border border-amber-400/40 px-2 py-0.5 rounded-md">
+              Innovator
+            </span>
+          </div>
+
+          <div class="z-10 text-center w-full my-1 py-2 px-3 bg-slate-900 rounded-2xl border border-cyan-500/40">
+            <h1 id="out-name" class="text-sm font-black text-white leading-snug">NUSAYBAH AJOKE WALIYULLAH</h1>
+            <p id="out-alias" class="text-amber-400 font-extrabold text-xs font-mono-tech mt-0.5">"Alhaja"</p>
+          </div>
+
+          <div class="z-10 text-center border-t border-cyan-500/20 pt-2 w-full">
+            <p class="text-[10px] font-black text-cyan-300 uppercase font-mono-tech">
+              Face of the Day
+            </p>
+          </div>
+        </div>
+
+        <!-- CARD COLUMN 2: Details Side (Right) -->
+        <div class="md:col-span-7 bg-white p-4 flex flex-col justify-between space-y-2 relative border-l border-indigo-100">
+          
+          <!-- Header -->
+          <div class="relative z-10 flex items-center space-x-3 border-b border-indigo-100 pb-2 bg-white rounded-xl">
+            <img 
+              id="out-logo"
+              src="eksu.png" 
+              onerror="this.src='https://via.placeholder.com/150/6366f1/ffffff?text=EKSU'"
+              alt="School Logo" 
+              class="w-10 h-10 rounded-full object-cover bg-white border-2 border-indigo-500 p-0 shadow-md"
+              crossorigin="anonymous"
+            />
+            <div>
+              <h3 id="out-dept" class="text-xs font-black text-indigo-900 uppercase">Computer Science Education</h3>
+              <p id="out-set" class="text-[10px] font-bold text-indigo-500 uppercase font-mono-tech">
+                The Catalyst Set '27
+              </p>
+            </div>
+          </div>
+
+          <!-- Info Grid -->
+          <div class="relative z-10 grid grid-cols-2 gap-1.5 text-[11px]">
+            
+            <div class="bg-slate-50 p-1.5 px-2 rounded-lg border border-slate-200 info-box">
+              <p class="text-[9px] font-bold text-indigo-400 uppercase font-mono-tech">Birthday 🎂</p>
+              <p id="out-dob" class="font-black text-slate-800">March 27th</p>
+            </div>
+
+            <div class="bg-slate-50 p-1.5 px-2 rounded-lg border border-slate-200 info-box">
+              <p class="text-[9px] font-bold text-indigo-400 uppercase font-mono-tech">Role / Post 🏅</p>
+              <p id="out-role" class="font-black text-slate-800">Governor</p>
+            </div>
+
+            <div class="bg-slate-50 p-1.5 px-2 rounded-lg border border-slate-200 info-box">
+              <p class="text-[9px] font-bold text-indigo-400 uppercase font-mono-tech">Status ❤️</p>
+              <p id="out-status" class="font-black text-slate-800">Focused</p>
+            </div>
+
+            <div class="bg-slate-50 p-1.5 px-2 rounded-lg border border-slate-200 info-box">
+              <p class="text-[9px] font-bold text-indigo-400 uppercase font-mono-tech">Dept Crush 👀</p>
+              <p id="out-crush" class="font-black text-slate-800 truncate">Nil</p>
+            </div>
+
+            <div class="bg-slate-50 p-1.5 px-2 rounded-lg border border-slate-200 info-box">
+              <p class="text-[9px] font-bold text-indigo-400 uppercase font-mono-tech">Best Course 📚</p>
+              <p id="out-bestcourse" class="font-black text-slate-800 truncate">All maths courses</p>
+            </div>
+
+            <div class="bg-slate-50 p-1.5 px-2 rounded-lg border border-slate-200 info-box">
+              <p class="text-[9px] font-bold text-indigo-400 uppercase font-mono-tech">Best Lecturer 👨‍🏫</p>
+              <p id="out-bestlecturer" class="font-black text-slate-800 truncate">All maths Lecturers</p>
+            </div>
+
+            <div class="bg-slate-50 p-1.5 px-2 rounded-lg border border-slate-200 info-box">
+              <p class="text-[9px] font-bold text-indigo-400 uppercase font-mono-tech">Best Level ⭐</p>
+              <p id="out-bestlevel" class="font-black text-slate-800">200 Level</p>
+            </div>
+
+            <div class="bg-slate-50 p-1.5 px-2 rounded-lg border border-slate-200 info-box">
+              <p class="text-[9px] font-bold text-indigo-400 uppercase font-mono-tech">Stressful Level 🤯</p>
+              <p id="out-stresslevel" class="font-black text-slate-800">300 Level</p>
+            </div>
+
+            <div class="bg-slate-50 p-1.5 px-2 rounded-lg border border-slate-200 col-span-2 info-box">
+              <p class="text-[9px] font-bold text-indigo-400 uppercase font-mono-tech">Best Friends 👯</p>
+              <p id="out-bestfriends" class="font-black text-slate-800 truncate">Tolu, Timi, & Prince</p>
+            </div>
+
+            <div class="bg-slate-50 p-1.5 px-2 rounded-lg border border-slate-200 col-span-2 info-box">
+              <p class="text-[9px] font-bold text-indigo-400 uppercase font-mono-tech">Hobby 🎨</p>
+              <p id="out-hobby" class="font-black text-slate-800 truncate">TEACHING, COOKING, TECH</p>
+            </div>
+
+            <div class="bg-indigo-50 p-1.5 px-2 rounded-lg border border-indigo-200 col-span-2 info-box">
+              <p class="text-[9px] font-black text-indigo-600 uppercase font-mono-tech">Favorite Experience 🎉</p>
+              <p id="out-favexp" class="font-semibold text-slate-700">SIWES.</p>
+            </div>
+
+            <div class="bg-indigo-50 p-1.5 px-2 rounded-lg border border-indigo-200 col-span-2 info-box">
+              <p class="text-[9px] font-black text-indigo-600 uppercase font-mono-tech">Worst Experience 😅</p>
+              <p id="out-worstexp" class="font-semibold text-slate-700">Submitting 200L lab reports at 2 AM.</p>
+            </div>
+
+            <div class="bg-cyan-50 p-1.5 px-2 rounded-lg border border-cyan-200 col-span-2 info-box">
+              <p class="text-[9px] font-black text-cyan-700 uppercase font-mono-tech">Future Ambition 🚀</p>
+              <p id="out-ambition" class="font-semibold text-slate-700">EdTech Innovator & Full-Stack Lead.</p>
+            </div>
+
+            <div class="bg-cyan-50 p-1.5 px-2 rounded-lg border border-cyan-200 col-span-2 info-box">
+              <p class="text-[9px] font-black text-cyan-700 uppercase font-mono-tech">Favorite Quote 💬</p>
+              <p id="out-quote" class="font-semibold text-slate-700 italic">"Consistency beats talent."</p>
+            </div>
+
+            <div class="bg-indigo-50 p-1.5 px-2 rounded-lg border border-indigo-200 col-span-2 info-box">
+              <p class="text-[9px] font-black text-indigo-600 uppercase font-mono-tech">Special Shoutout 👋</p>
+              <p id="out-shoutout" class="font-semibold text-slate-700">Shoutout to my mom!</p>
+            </div>
+
+          </div>
+
+          <!-- Footer -->
+        <div class="relative z-10 pt-1.5 border-t border-indigo-100 flex justify-between items-center text-[10px]">
+        <div class="flex items-center space-x-3 text-slate-600 font-bold">
+            <!-- Instagram Link/Handle -->
+            <span class="flex items-center gap-1.5">
+            <svg class="w-3 h-3 text-slate-600" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill-rule="evenodd" d="M12.315 2c2.43 0 2.784.013 3.808.06 1.064.049 1.791.218 2.427.465a4.902 4.902 0 011.772 1.153 4.902 4.902 0 011.153 1.772c.247.636.416 1.363.465 2.427.048 1.067.06 1.407.06 4.123v.08c0 2.643-.012 2.987-.06 4.043-.049 1.064-.218 1.791-.465 2.427a4.902 4.902 0 01-1.153 1.772 4.902 4.902 0 01-1.772 1.153c-.636.247-1.363.416-2.427.465-1.067.048-1.407.06-4.123.06h-.08c-2.643 0-2.987-.012-4.043-.06-1.064-.049-1.791-.218-2.427-.465a4.902 4.902 0 01-1.772-1.153 4.902 4.902 0 01-1.153-1.772c-.247-.636-.416-1.363-.465-2.427-.047-1.024-.06-1.379-.06-3.808v-.63c0-2.43.013-2.784.06-3.808.049-1.064.218-1.791.465-2.427a4.902 4.902 0 011.153-1.772A4.902 4.902 0 015.45 2.525c.636-.247 1.363-.416 2.427-.465C8.901 2.013 9.256 2 11.685 2h.63zm-.081 1.802h-.468c-2.456 0-2.784.011-3.807.058-.975.045-1.504.207-1.857.344-.467.182-.8.398-1.15.748-.35.35-.566.683-.748 1.15-.137.353-.3.882-.344 1.857-.047 1.023-.058 1.351-.058 3.807v.468c0 2.456.011 2.784.058 3.807.045.975.207 1.504.344 1.857.182.466.399.8.748 1.15.35.35.683.566 1.15.748.353.137.882.3 1.857.344 1.054.048 1.37.058 4.225.058h.345c2.456 0 2.784-.011 3.807-.058.975-.045 1.504-.207 1.857-.344.466-.182.8-.399 1.15-.748.35-.35.566-.683.748-1.15.137-.353.3-.882.344-1.857.048-1.055.058-1.37.058-4.225v-.345c0-2.456-.011-2.784-.058-3.807-.045-.975-.207-1.504-.344-1.857a3.49 3.49 0 00-.748-1.15 3.49 3.49 0 00-1.15-.748c-.353-.137-.882-.3-1.857-.344-1.023-.047-1.351-.058-3.807-.058zM12 6.865a5.135 5.135 0 110 10.27 5.135 5.135 0 010-10.27zm0 1.802a3.333 3.333 0 100 6.666 3.333 3.333 0 000-6.666zm5.338-3.205a1.2 1.2 0 110 2.4 1.2 1.2 0 010-2.4z" clip-rule="evenodd" />
+            </svg>
+            <span id="out-ig">@waliyullah-Nusaybah</span>
+            </span>
+
+            <!-- X (Twitter) Link/Handle -->
+            <span class="flex items-center gap-1.5">
+            <svg class="w-2.5 h-2.5 text-slate-600" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+            </svg>
+            <span id="out-tw">@Waliyullah-Nusaybah</span>
+            </span>
+        </div>
+        <p class="text-[8px] font-black text-indigo-400 uppercase font-mono-tech">CSE Media Team</p>
+        </div>
+          
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html-to-image/1.11.11/html-to-image.min.js"></script>
+
+<script>
+  function updateCard() {
+    document.getElementById('out-dept').innerText = document.getElementById('in-dept').value || 'DEPARTMENT NAME';
+    document.getElementById('out-set').innerText = document.getElementById('in-set').value || 'SET NAME';
+    document.getElementById('out-name').innerText = document.getElementById('in-name').value || 'Full Name';
+    document.getElementById('out-alias').innerText = '"' + (document.getElementById('in-alias').value || 'AKA') + '"';
+    document.getElementById('out-dob').innerText = document.getElementById('in-dob').value || '-';
+    document.getElementById('out-role').innerText = document.getElementById('in-role').value || '-';
+    document.getElementById('out-status').innerText = document.getElementById('in-status').value || '-';
+    document.getElementById('out-crush').innerText = document.getElementById('in-crush').value || '-';
+    document.getElementById('out-bestcourse').innerText = document.getElementById('in-bestcourse').value || '-';
+    document.getElementById('out-bestlecturer').innerText = document.getElementById('in-bestlecturer').value || '-';
+    document.getElementById('out-bestlevel').innerText = document.getElementById('in-bestlevel').value || '-';
+    document.getElementById('out-stresslevel').innerText = document.getElementById('in-stresslevel').value || '-';
+    document.getElementById('out-bestfriends').innerText = document.getElementById('in-bestfriends').value || '-';
+    document.getElementById('out-hobby').innerText = document.getElementById('in-hobby').value || '-';
+    document.getElementById('out-favexp').innerText = document.getElementById('in-favexp').value || '-';
+    document.getElementById('out-worstexp').innerText = document.getElementById('in-worstexp').value || '-';
+    document.getElementById('out-ambition').innerText = document.getElementById('in-ambition').value || '-';
+    document.getElementById('out-quote').innerText = document.getElementById('in-quote').value || '-';
+    document.getElementById('out-shoutout').innerText = document.getElementById('in-shoutout').value || '-';
+    document.getElementById('out-ig').innerText = document.getElementById('in-ig').value || '@handle';
+    document.getElementById('out-tw').innerText = document.getElementById('in-tw').value || '@handle';
+  }
+
+  function handleImageUpload(event) {
+    const file = event.target.files[0];
+    if (file) {
+      document.getElementById('upload-label-text').innerText = file.name;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        document.getElementById('out-photo').src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+  }
+
+  async function downloadCard(event) {
+    const card = document.getElementById('capture-card');
+    const name = document.getElementById('in-name').value || 'face-of-the-day';
+    const button = event.currentTarget;
+    
+    const originalText = button.innerHTML;
+    button.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Saving...`;
+    button.disabled = true;
+
+    try {
+      await document.fonts.ready;
+
+      const dataUrl = await htmlToImage.toPng(card, {
+        pixelRatio: 2,
+        cacheBust: true,
+      });
+
+      const link = document.createElement('a');
+      link.download = `${name.toLowerCase().replace(/[^a-z0-9]/g, '-')}-face-of-the-day.png`;
+      link.href = dataUrl;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+    } catch (error) {
+      console.error("Image generation failed:", error);
+      alert("Save failed. Try uploading your photo directly using the file selector button!");
+    } finally {
+      button.innerHTML = originalText;
+      button.disabled = false;
+    }
+  }
+</script>
+</body>
+</html>
